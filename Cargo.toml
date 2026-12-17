@@ -1,0 +1,45 @@
+[package]
+name = "lattice"
+version = "0.2.0"
+edition = "2024"
+publish = false
+description = "Lattice, a native GPUI client for Oh My Pi"
+
+[dependencies]
+anyhow = "1"
+gpui = "=0.2.2"
+gpui-component = "=0.5.1"
+gpui-component-assets = "=0.5.1"
+# Keep the bundled icons available when a debug binary moves to another machine.
+rust-embed = { version = "8.7.2", features = ["debug-embed"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "symbols"
+
+[patch.crates-io]
+# Compatibility of GPUI's zed-async-tar dependency with current Linux libc.
+xattr = { path = "compat/xattr" }
+
+gpui = { path = "compat/gpui" }
+
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "=3.6.0", default-features = false, features = ["native-tls-no-default"] }
+sha2 = "0.10"
+tempfile = "3"
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.gpui]
+debug-assertions = false
+
+[profile.dev.package.gpui-component]
+debug-assertions = false
+
+[profile.dev.package.lattice]
+debug-assertions = false
